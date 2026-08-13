@@ -1,0 +1,23 @@
+  console.log
+    ◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+
+      at _log (app/backend/node_modules/dotenv/lib/main.js:131:11)
+
+PASS tests/backend.test.js
+  Expense Reimbursement System API
+    ✓ 1. Submit claims with different amounts (8 ms)
+    ✓ 2. Self-approval is blocked (3 ms)
+    ✓ 3. Out-of-turn / wrong role approval blocked (1 ms)
+    ✓ 4. Sequential approval flow (< 500) (1 ms)
+    ✓ 5. Sequential approval flow (500 - 2000) (2 ms)
+    ✓ 6. Sequential approval flow (> 2000) (3 ms)
+    ✓ 7. Rejection and Resubmission reset (4 ms)
+    ✓ 8. Invalid input checks (2 ms)
+    ✓ 9. Multi-currency thresholds (GBP) (2 ms)
+    ✓ 10. Multi-currency thresholds (EUR) (3 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       10 passed, 10 total
+Snapshots:   0 total
+Time:        0.737 s, estimated 1 s
+Ran all test suites.

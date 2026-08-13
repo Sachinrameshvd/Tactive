@@ -1,0 +1,38 @@
+  console.log
+    ◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+
+      at _log (app/backend/node_modules/dotenv/lib/main.js:131:11)
+
+FAIL tests/backend.test.js
+  Expense Reimbursement System API
+    ✓ 1. Submit claims with different amounts (8 ms)
+    ✕ 2. Self-approval is blocked (3 ms)
+    ✓ 3. Out-of-turn / wrong role approval blocked (1 ms)
+    ✓ 4. Sequential approval flow (< 500) (2 ms)
+    ✓ 5. Sequential approval flow (500 - 2000) (2 ms)
+    ✓ 6. Sequential approval flow (> 2000) (3 ms)
+    ✓ 7. Rejection and Resubmission reset (4 ms)
+    ✓ 8. Invalid input checks (2 ms)
+
+  ● Expense Reimbursement System API › 2. Self-approval is blocked
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 403
+    Received: 200
+
+      74 |     const appRes = await request(app).post(`/api/claims/${selfClaimId}/approve`)
+      75 |       .set('Authorization', `Bearer ${tokens['employee_manager']}`);
+    > 76 |     expect(appRes.statusCode).toBe(403);
+         |                               ^
+      77 |     expect(appRes.body.error).toBe('Cannot approve your own claim');
+      78 |   });
+      79 |
+
+      at Object.toBe (tests/backend.test.js:76:31)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 7 passed, 8 total
+Snapshots:   0 total
+Time:        1.033 s, estimated 2 s
+Ran all test suites matching tests/backend.test.js.

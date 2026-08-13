@@ -1,0 +1,14 @@
+# Acme Corp Global Expense Policy
+
+## 1. Meals and Entertainment
+- Individual meals are capped at $50 USD per person per day.
+- Any expense description containing "Alcohol", "Beer", "Wine", or "Drinks" is strictly prohibited and will not be reimbursed under any circumstances.
+- Team dinners must include the names of the attendees in the description.
+
+## 2. Travel and Transportation
+- Flights over $1000 USD must explicitly mention "Economy" or "Coach" in the description. Business class is not permitted.
+- Ride-shares (Uber/Lyft) to and from the airport are permitted.
+
+## 3. Office Supplies & Equipment
+- Keyboards, mice, and basic office supplies under $200 USD are automatically approved.
+- Any electronics over $200 USD require explicit IT pre-approval (must mention "IT Approved" in description).

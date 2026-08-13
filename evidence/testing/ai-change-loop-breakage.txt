@@ -1,0 +1,140 @@
+  console.log
+    ◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+
+      at _log (app/backend/node_modules/dotenv/lib/main.js:131:11)
+
+FAIL tests/backend.test.js
+  Expense Reimbursement System API
+    ✕ 1. Submit claims with different amounts (3 ms)
+    ✕ 2. Self-approval is blocked (3 ms)
+    ✕ 3. Out-of-turn / wrong role approval blocked (2 ms)
+    ✕ 4. Sequential approval flow (< 500) (1 ms)
+    ✕ 5. Sequential approval flow (500 - 2000) (1 ms)
+    ✕ 6. Sequential approval flow (> 2000) (1 ms)
+    ✕ 7. Rejection and Resubmission reset (2 ms)
+    ✓ 8. Invalid input checks (2 ms)
+
+  ● Expense Reimbursement System API › 1. Submit claims with different amounts
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 200
+    Received: 400
+
+      34 |       .set('Authorization', `Bearer ${tokens['employee1']}`)
+      35 |       .send({ amount: 400, description: 'Office supplies' });
+    > 36 |     expect(res1.statusCode).toBe(200);
+         |                             ^
+      37 |     claim1AppId = res1.body.claim_id;
+      38 |
+      39 |     // $500 - $2000 (2 approvers)
+
+      at Object.toBe (tests/backend.test.js:36:29)
+
+  ● Expense Reimbursement System API › 2. Self-approval is blocked
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 403
+    Received: 404
+
+      74 |     const appRes = await request(app).post(`/api/claims/${selfClaimId}/approve`)
+      75 |       .set('Authorization', `Bearer ${tokens['employee_manager']}`);
+    > 76 |     expect(appRes.statusCode).toBe(403);
+         |                               ^
+      77 |     expect(appRes.body.error).toBe('Cannot approve your own claim');
+      78 |   });
+      79 |
+
+      at Object.toBe (tests/backend.test.js:76:31)
+
+  ● Expense Reimbursement System API › 3. Out-of-turn / wrong role approval blocked
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 403
+    Received: 404
+
+      82 |     const appRes = await request(app).post(`/api/claims/${claim1AppId}/approve`)
+      83 |       .set('Authorization', `Bearer ${tokens['director1']}`);
+    > 84 |     expect(appRes.statusCode).toBe(403);
+         |                               ^
+      85 |     expect(appRes.body.error).toBe('Not your turn to approve or incorrect role');
+      86 |   });
+      87 |
+
+      at Object.toBe (tests/backend.test.js:84:31)
+
+  ● Expense Reimbursement System API › 4. Sequential approval flow (< 500)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 200
+    Received: 404
+
+      89 |     const res = await request(app).post(`/api/claims/${claim1AppId}/approve`)
+      90 |       .set('Authorization', `Bearer ${tokens['manager1']}`);
+    > 91 |     expect(res.statusCode).toBe(200);
+         |                            ^
+      92 |     expect(res.body.newStatus).toBe('approved'); // 1 step only
+      93 |   });
+      94 |
+
+      at Object.toBe (tests/backend.test.js:91:28)
+
+  ● Expense Reimbursement System API › 5. Sequential approval flow (500 - 2000)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 200
+    Received: 404
+
+       97 |     const res1 = await request(app).post(`/api/claims/${claim2AppId}/approve`)
+       98 |       .set('Authorization', `Bearer ${tokens['manager1']}`);
+    >  99 |     expect(res1.statusCode).toBe(200);
+          |                             ^
+      100 |     expect(res1.body.newStatus).toBe('pending_finance');
+      101 |
+      102 |     // Finance step
+
+      at Object.toBe (tests/backend.test.js:99:29)
+
+  ● Expense Reimbursement System API › 6. Sequential approval flow (> 2000)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 200
+    Received: 404
+
+      111 |     let res = await request(app).post(`/api/claims/${claim3AppId}/approve`)
+      112 |       .set('Authorization', `Bearer ${tokens['manager1']}`);
+    > 113 |     expect(res.statusCode).toBe(200);
+          |                            ^
+      114 |     expect(res.body.newStatus).toBe('pending_finance');
+      115 |
+      116 |     // Finance
+
+      at Object.toBe (tests/backend.test.js:113:28)
+
+  ● Expense Reimbursement System API › 7. Rejection and Resubmission reset
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 200
+    Received: 404
+
+      142 |       .set('Authorization', `Bearer ${tokens['finance1']}`)
+      143 |       .send({ reason: 'Too expensive' });
+    > 144 |     expect(rej.statusCode).toBe(200);
+          |                            ^
+      145 |
+      146 |     // resubmit
+      147 |     const resub = await request(app).post('/api/claims')
+
+      at Object.toBe (tests/backend.test.js:144:28)
+
+Test Suites: 1 failed, 1 total
+Tests:       7 failed, 1 passed, 8 total
+Snapshots:   0 total
+Time:        0.788 s, estimated 1 s
+Ran all test suites matching tests/backend.test.js.

@@ -1,0 +1,32 @@
+# Dependencies
+node_modules/
+app/backend/node_modules/
+app/frontend/node_modules/
+
+# Build outputs
+dist/
+build/
+app/frontend/dist/
+
+# Environment files & secrets
+.env
+app/backend/.env
+app/frontend/.env
+
+# SQLite Database files (generated at runtime)
+*.db
+*.sqlite
+*.sqlite3
+app/backend/expenses.db
+
+# OS & Editor metadata
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*

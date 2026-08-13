@@ -1,0 +1,142 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, calc}
+
+\definecolor{primary}{RGB}{30, 41, 59}
+\definecolor{accent}{RGB}{79, 70, 229}
+\definecolor{boxbg}{RGB}{248, 250, 252}
+\definecolor{appgreen}{RGB}{22, 163, 74}
+\definecolor{rejred}{RGB}{220, 38, 38}
+
+\title{\textbf{\Large ExpenseOS: Multi-Approver Expense System}\\[0.2cm]
+\Large\color{accent} Project Workflow \& Technical Overview}
+\author{\textbf{Internship Candidate Technical Submission}}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\hrule
+\vspace{0.4cm}
+
+\section{Project Overview}
+\textbf{ExpenseOS} is a full-stack expense reimbursement platform featuring:
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Sequential Approval State Machine}: Escalates claims based on USD-equivalent thresholds.
+    \item \textbf{AI Policy Auditor}: Powered by Google Gemini AI to audit claims in real-time.
+    \item \textbf{Multi-Currency Routing}: Converts USD, EUR, and GBP to USD equivalents.
+    \item \textbf{Glassmorphism Dark UI}: React, Vite, and Tailwind CSS v4 frontend.
+\end{itemize}
+
+\vspace{0.3cm}
+\section{System Workflow Diagram}
+
+\begin{figure}[h!]
+\centering
+\begin{tikzpicture}[
+  node distance=1.2cm and 2.5cm,
+  font=\sffamily\small,
+  block/.style={rectangle, draw=primary!80, fill=boxbg, rounded corners=6pt, text width=4.2cm, align=center, minimum height=1.1cm, line width=0.8pt},
+  action/.style={rectangle, draw=appgreen, fill=appgreen!10, rounded corners=6pt, text width=3.2cm, align=center, minimum height=1cm, font=\sffamily\bfseries\color{appgreen!90!black}, line width=1pt},
+  reject/.style={rectangle, draw=rejred, fill=rejred!10, rounded corners=6pt, text width=2.8cm, align=center, minimum height=1cm, font=\sffamily\bfseries\color{rejred!90!black}, line width=1pt},
+  arrow/.style={-Latex, thick, primary!90},
+  rejarrow/.style={-Latex, thick, rejred!80},
+  resubarrow/.style={-Latex, thick, dashed, accent}
+]
+
+  % Vertical Core Chain (Left Column)
+  \node [block] (start) {\textbf{1. Submit Claim}\\(USD / EUR / GBP)};
+  \node [block, below=of start] (ai) {\textbf{2. Gemini AI Policy Audit}\\(Real-time Rule Check)};
+  \node [block, below=of ai] (mgr) {\textbf{3. Manager Review}\\(Tier 1 Approval)};
+  \node [block, below=of mgr] (fin) {\textbf{4. Finance Review}\\(\$500 -- \$2000 USD)};
+  \node [block, below=of fin] (dir) {\textbf{5. Director Review}\\($> \$2000$ USD)};
+  \node [action, below=1.2cm of dir] (app) {APPROVED};
+
+  % Terminal Rejection Node (Right Column)
+  \node [reject, right=of fin] (rej) {REJECTED};
+
+  % Sequential Forward Flow
+  \draw [arrow] (start) -- (ai);
+  \draw [arrow] (ai) -- (mgr);
+
+  % Manager Routing
+  \draw [arrow] (mgr) -- node[right, font=\sffamily\scriptsize\bfseries, text=primary] {$\ge \$500$} (fin);
+  \draw [arrow] (mgr.west) -- ++(-1.2,0) node[above, rotate=90, font=\sffamily\scriptsize\bfseries, text=primary] {$< \$500$} |- (app.west);
+
+  % Finance Routing
+  \draw [arrow] (fin) -- node[right, font=\sffamily\scriptsize\bfseries, text=primary] {$> \$2000$} (dir);
+  \draw [arrow] (fin.west) -- ++(-0.6,0) node[above, rotate=90, font=\sffamily\scriptsize\bfseries, text=primary] {$\le \$2000$} |- (app.west);
+
+  % Director Routing
+  \draw [arrow] (dir) -- (app);
+
+  % Rejection Connections (All exit right side cleanly)
+  \draw [rejarrow] (mgr.east) -- ++(0.8,0) |- node[right, pos=0.25, font=\sffamily\scriptsize, text=rejred] {Reject} (rej.north);
+  \draw [rejarrow] (fin.east) -- node[above, font=\sffamily\scriptsize, text=rejred] {Reject} (rej.west);
+  \draw [rejarrow] (dir.east) -- ++(0.8,0) |- node[right, pos=0.25, font=\sffamily\scriptsize, text=rejred] {Reject} (rej.south);
+
+  % Resubmission Connection (Loops back up to Submit Claim)
+  \draw [resubarrow] (rej.east) -- ++(1.0,0) |- node[right, pos=0.25, font=\sffamily\scriptsize\bfseries, text=accent] {Resubmit Claim} (start.east);
+
+\end{tikzpicture}
+\caption{Clean & Structured System Approval Workflow Diagram.}
+\end{figure}
+
+\vspace{0.2cm}
+\section{System Workflow Details}
+
+\subsection*{Step 1: Claim Submission \& AI Audit}
+\begin{enumerate}[leftmargin=*]
+    \item Employee submits an expense claim specifying \texttt{amount}, \texttt{currency} (USD/EUR/GBP), and \texttt{description}.
+    \item Backend converts amount to USD equivalent ($A_{USD}$).
+    \item \textbf{Google Gemini AI} automatically audits the description against corporate policy (e.g., alcohol restrictions, \$50 meal limit).
+    \item The claim is stored with an AI status (\texttt{PASSED} or \texttt{FLAGGED}) and a detailed audit reason.
+\end{enumerate}
+
+\subsection*{Step 2: Sequential Threshold Approval Routing}
+Claims are routed dynamically based on their evaluated USD amount:
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Under \$500 USD}: Requires Manager approval only ($1$ step).
+    \item \textbf{\$500 -- \$2000 USD}: Requires Manager $\rightarrow$ Finance approval ($2$ steps).
+    \item \textbf{Over \$2000 USD}: Requires Manager $\rightarrow$ Finance $\rightarrow$ Director approval ($3$ steps).
+\end{itemize}
+
+\subsection*{Step 3: Rejection \& Resubmission}
+\begin{itemize}[leftmargin=*]
+    \item Any approver in the queue can reject a claim with a reason.
+    \item Rejection sets status to \texttt{REJECTED} and notifies the submitter.
+    \item Submitter edits and resubmits the claim, which \textbf{resets} the workflow back to \texttt{PENDING\_MANAGER}.
+\end{itemize}
+
+\vspace{0.2cm}
+\section{Approval Routing Summary Table}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{USD Amount Range} & \textbf{Required Approval Sequence} & \textbf{Total Steps} \\ \midrule
+$< \$500$ USD & Manager & 1 Step \\
+$\$500 - \$2000$ USD & Manager $\rightarrow$ Finance & 2 Steps \\
+$> \$2000$ USD & Manager $\rightarrow$ Finance $\rightarrow$ Director & 3 Steps \\ \bottomrule
+\end{tabular}
+\end{table}
+
+\vspace{0.2cm}
+\section{Testing \& Deliverables}
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Automated Test Suite}: 10/10 passed integration tests in Jest.
+    \item \textbf{Segregation of Duties}: Approvers are blocked from approving their own claims.
+    \item \textbf{Audit Logging}: Full chronological activity trail logged in SQLite.
+\end{itemize}
+
+\end{document}
