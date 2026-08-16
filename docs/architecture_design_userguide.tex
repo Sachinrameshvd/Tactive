@@ -1,0 +1,187 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, calc}
+
+\definecolor{primary}{RGB}{30, 41, 59}
+\definecolor{accent}{RGB}{79, 70, 229}
+\definecolor{boxbg}{RGB}{248, 250, 252}
+\definecolor{appgreen}{RGB}{22, 163, 74}
+\definecolor{rejred}{RGB}{220, 38, 38}
+\definecolor{codebg}{RGB}{241, 245, 249}
+
+\lstset{
+    backgroundcolor=\color{codebg},
+    basicstyle=\ttfamily\small,
+    breaklines=true,
+    captionpos=b,
+    frame=single,
+    rulecolor=\color{primary!20},
+    keywordstyle=\color{accent}\bfseries
+}
+
+\title{\textbf{\Large ExpenseOS: Architecture, Design \& User Guide}\\[0.2cm]
+\Large\color{accent} Technical System Specifications \& Role Testing Guide}
+\author{\textbf{Internship Candidate Technical Assessment}\\[0.1cm]
+\href{https://github.com/Sachinrameshvd/Tactive}{\color{accent}\texttt{Repository: https://github.com/Sachinrameshvd/Tactive}}}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\hrule
+\vspace{0.4cm}
+
+\section*{Executive Overview}
+This document serves as the formal **Architecture, Design, and User Guide Specification** (Deliverable 4) for **ExpenseOS**. It provides complete technical details regarding system architecture, data models, approval state machine formulations, Retrieval-Augmented Generation (RAG) AI auditing, and a step-by-step User Guide for multi-role testing.
+
+\vspace{0.2cm}
+\noindent\textbf{Official Code Repository}: \url{https://github.com/Sachinrameshvd/Tactive}
+
+\vspace{0.3cm}
+\section{System Architecture \& Component Topology}
+
+\subsection{Architectural Blueprint}
+ExpenseOS is built as a decoupled full-stack application comprising four core layers:
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Frontend Layer}: Single Page Application (SPA) built with React 18, Vite, and Tailwind CSS v4, utilizing dark-mode glassmorphic styling, Lucide iconography, and responsive layouts.
+    \item \textbf{Backend API Layer}: Express.js REST API server incorporating JWT authentication middleware, multi-currency valuation routines, and threshold-based state machine routers.
+    \item \textbf{AI Auditor Layer}: Google Gemini AI (\texttt{@google/genai}) RAG integration performing real-time policy compliance evaluation upon claim submission.
+    \item \textbf{Persistence Layer}: SQLite relational database (\texttt{sqlite3}) supporting ACID transactions and dynamic schema migrations for audit trails.
+\end{itemize}
+
+\subsection{Relational Data Schema}
+
+\subsubsection{\texttt{users} Table}
+\begin{itemize}[leftmargin=*]
+    \item \texttt{id} (INTEGER, Primary Key): Unique user identifier.
+    \item \texttt{username} (TEXT, Unique): Account login credential.
+    \item \texttt{password} (TEXT): Bcrypt hashed password string.
+    \item \texttt{role} (TEXT): System authority (\texttt{Employee}, \texttt{Manager}, \texttt{Finance}, \texttt{Director}).
+\end{itemize}
+
+\subsubsection{\texttt{claims} Table}
+\begin{itemize}[leftmargin=*]
+    \item \texttt{id} (INTEGER, Primary Key): Unique claim identifier.
+    \item \texttt{submitter\_id} (INTEGER, FK to \texttt{users}): Submitting employee ID.
+    \item \texttt{amount} (REAL): Submitted expense value in original currency.
+    \item \texttt{currency} (TEXT): Currency code (\texttt{USD}, \texttt{EUR}, \texttt{GBP}).
+    \item \texttt{usd\_amount} (REAL): Evaluated USD equivalent value at submission time.
+    \item \texttt{description} (TEXT): Expense business justification.
+    \item \texttt{status} (TEXT): Current state (\texttt{pending\_manager}, \texttt{pending\_finance}, \texttt{pending\_director}, \texttt{approved}, \texttt{rejected}).
+    \item \texttt{ai\_audit\_status} (TEXT): AI compliance status (\texttt{PASSED} or \texttt{FLAGGED}).
+    \item \texttt{ai\_audit\_reason} (TEXT): Explanation output by Gemini AI.
+\end{itemize}
+
+\subsubsection{\texttt{audit\_logs} Table}
+\begin{itemize}[leftmargin=*]
+    \item \texttt{id} (INTEGER, Primary Key): Log entry identifier.
+    \item \texttt{claim\_id} (INTEGER, FK to \texttt{claims}): Target claim identifier.
+    \item \texttt{actor\_id} (INTEGER, FK to \texttt{users}): User taking action.
+    \item \texttt{action} (TEXT): Event (\texttt{submitted}, \texttt{approved}, \texttt{rejected}, \texttt{resubmitted}).
+    \item \texttt{comment} (TEXT, Nullable): Approver rejection note or submission detail.
+    \item \texttt{created\_at} (DATETIME): Timestamp of action.
+\end{itemize}
+
+\vspace{0.3cm}
+\section{State Machine \& AI Audit Design}
+
+\subsection{Sequential Threshold Routing Rules}
+Claims are evaluated dynamically using converted USD value ($A_{\text{USD}}$):
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Tier 1 ($A_{\text{USD}} < \$500$ USD)}: Approved after 1 step (Manager).
+    \item \textbf{Tier 2 ($\$500 \le A_{\text{USD}} \le \$2000$ USD)}: Approved after 2 steps (Manager $\rightarrow$ Finance).
+    \item \textbf{Tier 3 ($A_{\text{USD}} > \$2000$ USD)}: Approved after 3 steps (Manager $\rightarrow$ Finance $\rightarrow$ Director).
+\end{itemize}
+
+\subsection{Workflow Diagram}
+\begin{figure}[h!]
+\centering
+\begin{tikzpicture}[
+  node distance=1.1cm and 2.2cm,
+  font=\sffamily\small,
+  block/.style={rectangle, draw=primary!80, fill=boxbg, rounded corners=6pt, text width=3.8cm, align=center, minimum height=1cm, line width=0.8pt},
+  action/.style={rectangle, draw=appgreen, fill=appgreen!10, rounded corners=6pt, text width=2.8cm, align=center, minimum height=0.9cm, font=\sffamily\bfseries\color{appgreen!90!black}},
+  reject/.style={rectangle, draw=rejred, fill=rejred!10, rounded corners=6pt, text width=2.6cm, align=center, minimum height=0.9cm, font=\sffamily\bfseries\color{rejred!90!black}},
+  arrow/.style={-Latex, thick, primary!90},
+  rejarrow/.style={-Latex, thick, rejred!80},
+  resubarrow/.style={-Latex, thick, dashed, accent}
+]
+  \node [block] (start) {\textbf{1. Submit Claim}\\(USD / EUR / GBP)};
+  \node [block, below=of start] (ai) {\textbf{2. Gemini AI Policy Audit}\\(Real-time Rule Check)};
+  \node [block, below=of ai] (mgr) {\textbf{3. Manager Review}\\(Tier 1 Approval)};
+  \node [block, below=of mgr] (fin) {\textbf{4. Finance Review}\\(\$500 -- \$2000 USD)};
+  \node [block, below=of fin] (dir) {\textbf{5. Director Review}\\($> \$2000$ USD)};
+  \node [action, below=1.1cm of dir] (app) {APPROVED};
+  \node [reject, right=of fin] (rej) {REJECTED};
+
+  \draw [arrow] (start) -- (ai);
+  \draw [arrow] (ai) -- (mgr);
+  \draw [arrow] (mgr) -- node[right, font=\sffamily\scriptsize\bfseries] {$\ge \$500$} (fin);
+  \draw [arrow] (mgr.west) -- ++(-1.1,0) node[above, rotate=90, font=\sffamily\scriptsize\bfseries] {$< \$500$} |- (app.west);
+  \draw [arrow] (fin) -- node[right, font=\sffamily\scriptsize\bfseries] {$> \$2000$} (dir);
+  \draw [arrow] (fin.west) -- ++(-0.6,0) node[above, rotate=90, font=\sffamily\scriptsize\bfseries] {$\le \$2000$} |- (app.west);
+  \draw [arrow] (dir) -- (app);
+
+  \draw [rejarrow] (mgr.east) -- ++(0.7,0) |- node[right, pos=0.25, font=\sffamily\scriptsize] {Reject} (rej.north);
+  \draw [rejarrow] (fin.east) -- node[above, font=\sffamily\scriptsize] {Reject} (rej.west);
+  \draw [rejarrow] (dir.east) -- ++(0.7,0) |- node[right, pos=0.25, font=\sffamily\scriptsize] {Reject} (rej.south);
+  \draw [resubarrow] (rej.east) -- ++(0.9,0) |- node[right, pos=0.25, font=\sffamily\scriptsize\bfseries] {Resubmit} (start.east);
+\end{tikzpicture}
+\caption{System Architecture \& Threshold State Machine Routing.}
+\end{figure}
+
+\vspace{0.3cm}
+\section{Step-by-Step Role Testing Guide}
+
+\subsection{Test Accounts (Password: \texttt{password123} for all)}
+\begin{table}[h!]
+\centering
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Username} & \textbf{Role} & \textbf{Testing Purpose} \\ \midrule
+\texttt{employee1} & Employee & Submits claims and views personal audit history \\
+\texttt{manager1} & Manager & Tier 1 approvals ($< \$500$ USD threshold) \\
+\texttt{finance1} & Finance & Tier 2 approvals ($\$500 - \$2000$ USD threshold) \\
+\texttt{director1} & Director & Tier 3 approvals ($> \$2000$ USD threshold) \\
+\texttt{employee\_manager} & Manager & Verifies segregation of duties (self-approval block) \\ \bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Step-by-Step Test Scenarios}
+
+\subsubsection{Scenario 1: AI Policy Violation Detection}
+\begin{enumerate}[leftmargin=*]
+    \item Log in as \texttt{employee1} (\texttt{password123}).
+    \item Submit claim: Amount = \texttt{150.00}, Currency = \texttt{USD}, Description = \texttt{"Dinner with client including cocktails and wine"}.
+    \item Sign out and log in as \texttt{manager1}.
+    \item Under \textbf{Pending Approvals}, observe the glowing red \textbf{\texttt{AI FLAGGED}} badge indicating alcohol detection.
+    \item Click \textbf{Reject}, type \texttt{"Alcohol prohibited per policy"}, and confirm.
+\end{enumerate}
+
+\subsubsection{Scenario 2: Multi-Currency 3-Tier Escalation ($> \$2000$ USD)}
+\begin{enumerate}[leftmargin=*]
+    \item Log in as \texttt{employee1}.
+    \item Submit claim: Amount = \texttt{1925.00}, Currency = \texttt{GBP} (Converts to $\$2500$ USD).
+    \item Log in as \texttt{manager1} $\rightarrow$ Click \textbf{Approve} (Status transitions to \texttt{PENDING\_FINANCE}).
+    \item Log in as \texttt{finance1} $\rightarrow$ Click \textbf{Approve} (Status transitions to \texttt{PENDING\_DIRECTOR}).
+    \item Log in as \texttt{director1} $\rightarrow$ Click \textbf{Approve} (Status transitions to \texttt{APPROVED}).
+\end{enumerate}
+
+\subsubsection{Scenario 3: Unalterable Audit Trail Verification}
+\begin{enumerate}[leftmargin=*]
+    \item Log in as \texttt{employee1}.
+    \item Under \textbf{My Claims History}, locate the approved GBP claim.
+    \item Click \textbf{View Activity} / \textbf{View Trail}.
+    \item Verify that every actor, timestamp, rejection comment, and currency calculation is logged chronologically.
+\end{enumerate}
+
+\end{document}

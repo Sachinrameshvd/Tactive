@@ -1,0 +1,17 @@
+Hi everyone. Today, I am presenting ExpenseOS, an automated multi-approver expense reimbursement system featuring a real-time AI Policy Auditor.
+
+In corporate financial management, manual approval processes create two major problems. First, executive fatigue, where senior directors waste valuable time reviewing minor fifteen-dollar coffee or taxi receipts. Second, compliance and fraud risk, where high-value expenses bypass upper management, and human approvers miss subtle policy violations, like alcohol purchases hidden inside general meal claims.
+
+ExpenseOS solves this by combining a server-enforced sequential approval state machine with real-time AI policy auditing powered by Google Gemini.
+
+The system automatically converts multi-currency expenses, like Euros or British Pounds, into USD equivalents at submission time. Based on the evaluated USD value, claims are routed dynamically through three threshold tiers.
+
+Claims under five hundred dollars require only one approval step from a Manager. Claims between five hundred and two thousand dollars escalate through two approval steps, requiring both Manager and Finance approval. High-value claims over two thousand dollars require a three-step approval chain, escalating sequentially from Manager, to Finance, and finally to the Director.
+
+To enforce compliance, we integrated Google Gemini AI as an automated RAG Policy Auditor. When an employee submits a claim, Gemini scans the description in real-time against corporate rules. If an employee submits a claim containing prohibited items, like alcohol or meal expenses exceeding the fifty-dollar cap, Gemini instantly generates a red AI FLAGGED warning badge and detailed reasoning directly on the manager's dashboard before any approval can occur.
+
+If an approver rejects a claim, it transitions to a rejected status and notifies the employee. When the employee edits and resubmits the claim, the state machine automatically resets the workflow back to Tier 1 for a complete re-evaluation. Furthermore, the backend strictly enforces segregation of duties, blocking approvers from approving their own claims.
+
+The system includes a sleek, dark-themed React dashboard built with Tailwind CSS v4, displaying an unalterable activity timeline for every transaction. The entire application is backed by a 100% green Jest integration test suite verifying all routing boundaries, currency conversions, and security rules.
+
+Thank you for watching!

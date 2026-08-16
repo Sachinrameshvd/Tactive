@@ -1,0 +1,47 @@
+Create a professional, modern 7-slide PowerPoint presentation deck for a full-stack software engineering project named "ExpenseOS: Multi-Approver Expense Reimbursement System with AI Policy Auditor".
+
+Design Guidelines:
+- Aesthetic: Modern, minimalist dark theme with slate gray backgrounds, indigo accents, clean typography, and visual bullet points.
+- Audience: Senior Software Engineers and Technical Hiring Managers.
+
+Slide Outline & Content:
+
+Slide 1: Title Slide
+- Title: ExpenseOS — Enterprise Expense Gateway
+- Subtitle: Multi-Approver State Machine with Google Gemini AI Policy Auditor
+- Presenter: Candidate Assessment Submission
+
+Slide 2: The Problem (Financial Bottlenecks & Compliance Risks)
+- Executive Fatigue: Senior Directors waste time reviewing trivial $15 coffee or taxi receipts.
+- Financial Risk: High-value $3,000 expenses bypass upper management when single-approver systems fail.
+- Policy Fraud: Human approvers frequently miss subtle policy violations (e.g. alcohol hidden in dinner receipts).
+
+Slide 3: Architecture & Tech Topology
+- Frontend: Single Page App (React 18, Vite, Tailwind CSS v4 animated glassmorphic dark theme).
+- Backend: REST API Server (Node.js, Express, JWT Authentication).
+- AI Auditor: Real-time RAG compliance engine powered by Google Gemini AI (@google/genai).
+- Database: Relational SQLite database with dynamic schema migrations and unalterable audit trails.
+
+Slide 4: Sequential Threshold Approval Engine
+- Dynamic Threshold Routing (Evaluated in USD equivalent):
+  * Tier 1 (< $500 USD): 1 Step (Manager Approval).
+  * Tier 2 ($500 - $2000 USD): 2 Steps (Manager -> Finance Approval).
+  * Tier 3 (> $2000 USD): 3 Steps (Manager -> Finance -> Director Approval).
+- Security Guarantees: Server-side state evaluation, segregation of duties (self-approval blocked), and rejection workflow reset.
+
+Slide 5: AI Policy Auditor (Google Gemini RAG Integration)
+- Real-Time Compliance Scanning: Intercepts expense descriptions upon submission to evaluate corporate rules.
+- Policy Rules Enforced: Alcohol prohibition, $50 meal expense cap, business purpose check.
+- Manager Interface: Renders glowing red "AI FLAGGED" warning badges and detailed AI reasoning directly on the manager's dashboard.
+
+Slide 6: Multi-Currency & The AI Change Loop
+- Multi-Currency Conversion: Supports USD, EUR (1.1x), and GBP (1.3x) with real-time USD threshold evaluation.
+- AI Change Loop Case Study:
+  * Initial Build: Added currency and usd_amount schema columns.
+  * Deliberate Breakage: Removed default fallback parameters, causing legacy USD unit tests to fail with 400 Bad Request.
+  * Root Cause Fix: Restored default parameter fallbacks and legacy database handling.
+
+Slide 7: Verification & Conclusion
+- 100% Test Coverage: 10/10 passed automated unit and integration tests in Jest.
+- Unalterable Audit Trails: Complete chronological history of timestamps, actors, comments, and currency valuations.
+- Conclusion: Production-ready enterprise architecture combining deterministic state machines with cutting-edge AI.

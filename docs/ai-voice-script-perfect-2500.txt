@@ -1,0 +1,23 @@
+Hi everyone, today I am presenting ExpenseOS, an automated multi-approver expense reimbursement platform built with a Node.js Express backend, a React and Tailwind CSS v4 frontend, and a Google Gemini AI Policy Auditor.
+
+Manual expense processing creates two major bottlenecks: executive fatigue from reviewing minor coffee receipts, and financial risk when high-value expenses bypass proper oversight while human approvers miss policy violations like alcohol purchases.
+
+My approach combines a server-enforced sequential approval state machine with real-time AI compliance auditing. All routing rules evaluate server-side to prevent client bypass. Expenses in foreign currencies like Euros or British Pounds are automatically converted to USD equivalents at submission time. Expenses under $500 require 1 approval step from a Manager. Expenses between $500 and $2,000 require 2 approval steps, escalating from Manager to Finance. High-value expenses over $2,000 require a 3-step approval chain, escalating from Manager to Finance, and finally to the Director.
+
+Furthermore, we integrated Google Gemini AI as a RAG Policy Auditor. Upon submission, Gemini scans expense descriptions against corporate rules in real time, catching policy breaches like hidden alcohol purchases or meal limit overages, flagging them directly on the manager's dashboard.
+
+Welcome to the live demonstration of ExpenseOS.
+
+Logging in as employee one, I will submit a $150 USD claim with description: Dinner with client including cocktails and wine.
+
+When I click Submit Claim, the Express backend intercepts the request and passes the description to Gemini AI before storing it in SQLite.
+
+Signing out and logging in as Manager One, Gemini has generated a prominent red AI FLAGGED warning badge, explaining that alcohol was detected. I can reject the claim with one click, commenting that alcohol is prohibited per company policy.
+
+Next, logging back in as Employee One, I will submit a high-value claim of 1925 British Pounds for an International Tech Conference Ticket. The system automatically converts 1925 GBP to $2,500 USD. Because $2,500 exceeds $2,000, it triggers a 3-step approval chain.
+
+Watch the workflow in action: Manager One approves it to Pending Finance. Finance One approves it to Pending Director. Director One approves it, completing the chain and updating status to fully Approved.
+
+Finally, in My Claims History, clicking View Activity expands an unalterable audit trail timeline, recording timestamps, actor roles, and currency calculations. The entire backend is backed by a 100% green Jest test suite enforcing segregation of duties and security rules.
+
+Thank you for watching!

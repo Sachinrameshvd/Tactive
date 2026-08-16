@@ -1,0 +1,9 @@
+Hi everyone, today I am presenting ExpenseOS, an automated multi-approver expense reimbursement platform built with a Node.js backend, a React and Tailwind CSS v4 frontend, and a Google Gemini AI Policy Auditor.
+
+In corporate financial management, manual expense processes create two major bottlenecks. First, executive fatigue, where senior directors waste valuable time reviewing minor fifteen-dollar coffee or taxi receipts. Second, financial and compliance risk, where high-value expenses bypass proper upper management oversight, and human approvers miss subtle policy violations, like alcohol purchases hidden inside general meal claims.
+
+To solve this, I designed a server-enforced sequential approval state machine. The system automatically converts foreign currency claims, like Euros or British Pounds, into USD equivalents at submission time. Based on this USD valuation, expenses are routed through dynamic threshold tiers. Claims under five hundred dollars require only one approval step from a Manager. Claims between five hundred and two thousand dollars require two approval steps, escalating from Manager to Finance. High-value claims over two thousand dollars require a three-step approval chain, escalating from Manager, to Finance, and finally to the Director.
+
+Furthermore, we integrated Google Gemini AI as an automated RAG Policy Auditor. When an employee submits a claim, Gemini audits the description in real time against corporate rules. If an expense contains prohibited items, like alcohol or meal expenses exceeding the fifty-dollar cap, Gemini instantly generates a red AI FLAGGED warning badge and detailed reasoning directly on the manager's dashboard before any approval can occur.
+
+Now, let's dive into a three-minute live demonstration of the system in action.
